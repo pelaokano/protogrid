@@ -1,0 +1,79 @@
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Gradiente de fondo oscuro -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a2332;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0d1621;stop-opacity:1" />
+    </linearGradient>
+    
+    <!-- Gradiente neón magenta -->
+    <linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ff00ff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#dd00dd;stop-opacity:1" />
+    </linearGradient>
+    
+    <!-- Filtro de glow/resplandor -->
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Fondo con bordes redondeados -->
+  <rect width="256" height="256" rx="50" fill="url(#bgGrad)"/>
+  
+  <!-- Borde neón del marco -->
+  <rect x="30" y="30" width="196" height="196" rx="30" 
+        fill="none" stroke="url(#neonGrad)" stroke-width="4" 
+        filter="url(#glow)" opacity="0.8"/>
+  
+  <!-- Diseño del chip/circuito (estilo pixelado) -->
+  <g stroke="url(#neonGrad)" stroke-width="5" fill="none" 
+     stroke-linecap="square" filter="url(#glow)">
+    
+    <!-- Nodos superiores (2 pines arriba) -->
+    <path d="M 95 65 L 95 85 L 85 85 L 85 95"/>
+    <path d="M 161 65 L 161 85 L 171 85 L 171 95"/>
+    
+    <!-- Nodos centrales izquierda -->
+    <rect x="65" y="110" width="15" height="15" stroke-width="4"/>
+    
+    <!-- Nodos centrales derecha -->
+    <rect x="176" y="110" width="15" height="15" stroke-width="4"/>
+    
+    <!-- Nodos inferiores izquierda -->
+    <path d="M 75 145 L 75 165 L 85 165 L 85 175"/>
+    
+    <!-- Nodos inferiores derecha -->
+    <path d="M 181 145 L 181 165 L 171 165 L 171 175"/>
+    
+    <!-- Centro principal (núcleo del chip) -->
+    <rect x="105" y="105" width="46" height="25" stroke-width="5"/>
+    
+    <!-- Conexiones horizontales -->
+    <line x1="80" y1="117" x2="105" y2="117" stroke-width="4"/>
+    <line x1="151" y1="117" x2="176" y2="117" stroke-width="4"/>
+    
+    <!-- Nodos inferiores -->
+    <path d="M 95 191 L 95 171 L 105 171 L 105 161"/>
+    <path d="M 161 191 L 161 171 L 151 171 L 151 161"/>
+    
+    <!-- Línea inferior central -->
+    <line x1="105" y1="161" x2="151" y2="161" stroke-width="4"/>
+  </g>
+  
+  <!-- Puntos de conexión (pequeños cuadrados en los extremos) -->
+  <g fill="url(#neonGrad)" filter="url(#glow)">
+    <rect x="92" y="62" width="6" height="6"/>
+    <rect x="158" y="62" width="6" height="6"/>
+    <rect x="62" y="107" width="6" height="6"/>
+    <rect x="188" y="107" width="6" height="6"/>
+    <rect x="82" y="172" width="6" height="6"/>
+    <rect x="168" y="172" width="6" height="6"/>
+    <rect x="92" y="188" width="6" height="6"/>
+    <rect x="158" y="188" width="6" height="6"/>
+  </g>
+</svg>

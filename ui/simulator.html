@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>ProtoGrid - SCADA Simulator</title>
+    <link rel="icon" type="image/png" href="protogrid_icon.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f0f2f5;
+        }
+        
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 20px;
+            font-weight: 500;
+        }
+        
+        .status-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #e74c3c;
+        }
+        
+        .status-dot.running {
+            background: #2ecc71;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .btn-primary {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        
+        .btn-primary:hover {
+            background: #27ae60;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .tabs {
+            background: white;
+            border-bottom: 1px solid #ddd;
+            padding: 0 30px;
+        }
+        
+        .tab-list {
+            display: flex;
+            gap: 5px;
+            list-style: none;
+        }
+        
+        .tab-item {
+            padding: 15px 25px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        
+        .tab-item:hover {
+            background: #f8f9fa;
+            color: #2c3e50;
+        }
+        
+        .tab-item.active {
+            color: #3498db;
+            border-bottom-color: #3498db;
+            font-weight: 500;
+        }
+        
+        .content {
+            padding: 30px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .btn-add {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-add:hover {
+            background: #2980b9;
+        }
+        
+        .btn-refresh {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .btn-refresh:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-disabled {
+            background: #bdc3c7;
+            color: #fff;
+            cursor: not-allowed;
+            opacity: 0.65;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        thead {
+            background: #f8f9fa;
+        }
+        
+        th {
+            text-align: left;
+            padding: 12px;
+            font-weight: 600;
+            color: #2c3e50;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .badge-enabled {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-disabled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .badge-tx {
+            background: #cfe2ff;
+            color: #084298;
+        }
+        
+        .badge-rx {
+            background: #f8d7da;
+            color: #842029;
+        }
+        
+        .badge-running {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-stopped {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+        
+        .action-btns {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .btn-edit {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .btn-edit:hover {
+            background: #ffc107;
+        }
+        
+        .btn-delete {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .btn-delete:hover {
+            background: #dc3545;
+            color: white;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .modal-header h2 {
+            font-size: 20px;
+            color: #2c3e50;
+        }
+        
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        .btn-cancel {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-cancel:hover {
+            background: #5a6268;
+        }
+        
+        /* Trending */
+        #trendingChart { width: 100%; height: 400px; margin-top: 20px; }
+
+        .trending-controls {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .control-group { display: flex; flex-direction: column; gap: 6px; }
+
+        .control-group label { font-size: 13px; color: #7f8c8d; font-weight: 500; }
+
+        .signal-selector { min-width: 220px; }
+
+        .signal-queue {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            min-height: 32px;
+            padding: 6px 8px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            max-width: 600px;
+        }
+
+        .signal-tag {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: #3498db;
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .signal-tag-remove {
+            background: none;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 1;
+            padding: 0 2px;
+            opacity: 0.8;
+        }
+
+        .signal-tag-remove:hover { opacity: 1; }
+        
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div style="display:flex;align-items:center;gap:15px;">
+            <img src="protogrid_icon.png" alt="ProtoGrid" style="width:40px;height:40px;border-radius:8px;">
+            <h1>ProtoGrid - Protocol-Based SCADA Simulator</h1>
+        </div>
+        <div class="status-control">
+            <div class="status-indicator">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="statusText">Stopped</span>
+            </div>
+            <button class="btn-primary" id="btnStart" onclick="startProtocols()">Start All</button>
+            <button class="btn-danger" id="btnStop" onclick="stopProtocols()" style="display:none;">Stop All</button>
+        </div>
+    </div>
+    
+    <div class="tabs">
+        <ul class="tab-list">
+            <li class="tab-item active" onclick="switchTab('txSignals')">TX Signals</li>
+            <li class="tab-item" onclick="switchTab('rxSignals')">RX Signals</li>
+            <li class="tab-item" onclick="switchTab('protocols')">Protocols</li>
+            <li class="tab-item" onclick="switchTab('trending')">Trending</li>
+        </ul>
+    </div>
+    
+    <div class="content">
+        <!-- TX Signals Tab -->
+        <div id="txSignals" class="tab-content active">
+            <div class="toolbar">
+                <button class="btn btn-add" onclick="showAddSignalModal('TX')">Add TX Signal</button>
+                <button class="btn btn-refresh" onclick="loadTXSignals()">Refresh</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Data Type</th>
+                        <th>Current Value</th>
+                        <th>Manual Control</th>
+                        <th>Protocol</th>
+                        <th>Address</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="txSignalsTable"></tbody>
+            </table>
+        </div>
+        
+        <!-- RX Signals Tab -->
+        <div id="rxSignals" class="tab-content">
+            <div class="toolbar">
+                <button class="btn btn-add" onclick="showAddSignalModal('RX')">Add RX Signal</button>
+                <button class="btn btn-refresh" onclick="loadRXSignals()">Refresh</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Data Type</th>
+                        <th>Current Value</th>
+                        <th>Protocol</th>
+                        <th>Address</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="rxSignalsTable"></tbody>
+            </table>
+        </div>
+        
+        <!-- Protocols Tab -->
+        <div id="protocols" class="tab-content">
+            <div class="toolbar">
+                <button class="btn btn-add" onclick="showAddProtocolModal()">Add Protocol</button>
+                <button class="btn btn-refresh" onclick="loadProtocols()">Refresh</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Direction</th>
+                        <th>Host</th>
+                        <th>Port</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="protocolsTable"></tbody>
+            </table>
+        </div>
+        
+        <!-- Trending Tab -->
+        <div id="trending" class="tab-content">
+            <!-- Row 1: signal selector + Add button -->
+            <div class="trending-controls">
+                <div class="control-group">
+                    <label>Signal</label>
+                    <select class="signal-selector" id="trendingSignalSelector"></select>
+                </div>
+                <div class="control-group">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-add" id="btnAddSignal" onclick="addSignalToPlot()">Add</button>
+                </div>
+                <div class="control-group">
+                    <label>Timespan</label>
+                    <select id="trendingTimespan">
+                        <option value="60">Last 1 min</option>
+                        <option value="300">Last 5 min</option>
+                        <option value="600">Last 10 min</option>
+                        <option value="1800">Last 30 min</option>
+                        <option value="3600" selected>Last 1 hour</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-add" id="btnRunTrending" onclick="startTrending()">Run</button>
+                </div>
+                <div class="control-group">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-disabled" id="btnStopTrending" onclick="stopTrending()" disabled>Stop</button>
+                </div>
+                <div class="control-group">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-disabled" id="btnClearTrending" onclick="clearTrending()" disabled>Clear</button>
+                </div>
+                <div class="control-group">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-add" onclick="exportTrendingCSV()">Export CSV</button>
+                </div>
+            </div>
+            <!-- Row 2: active signal tags -->
+            <div style="margin-bottom:12px;">
+                <div class="control-group">
+                    <label>Signals in plot</label>
+                    <div class="signal-queue" id="signalQueue">
+                        <span style="color:#adb5bd;font-size:12px;align-self:center;">No signals added</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="trendingChart"></div>
+            <div class="stats-panel" id="statsPanel"></div>
+        </div>
+    </div>
+    
+    <!-- Signal Modal -->
+    <div class="modal" id="signalModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="signalModalTitle">Add Signal</h2>
+                <button class="btn-close" onclick="closeSignalModal()">×</button>
+            </div>
+            <form id="signalForm">
+                <input type="hidden" id="signalDirection">
+                <div class="form-group">
+                    <label>Signal Name</label>
+                    <input type="text" id="signalName" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Signal Type</label>
+                        <select id="signalType" onchange="updateSignalConfigPlaceholder()">
+                            <option value="constant">Constant</option>
+                            <option value="sinusoidal">Sinusoidal</option>
+                            <option value="ramp">Ramp</option>
+                            <option value="toggle">Toggle</option>
+                            <option value="breaker">Breaker</option>
+                            <option value="noise">Noise</option>
+                            <option value="step">Step</option>
+                            <option value="counter">Counter</option>
+                            <option value="manual">Manual</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Data Type</label>
+                        <select id="signalDataType">
+                            <option value="FLOAT32">FLOAT32</option>
+                            <option value="UINT16">UINT16</option>
+                            <option value="INT16">INT16</option>
+                            <option value="BOOL">BOOL</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Configuration (JSON)</label>
+                    <textarea id="signalConfig" rows="4" placeholder='{"value": 132.0}'></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Protocol (filtered by direction)</label>
+                    <select id="signalProtocol" required>
+                        <option value="">-- Select Protocol --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Address / Topic</label>
+                    <input type="text" id="signalAddress" placeholder="e.g., 30001 or scada/signals/voltage" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" onclick="closeSignalModal()">Cancel</button>
+                    <button type="submit" class="btn btn-add">Add Signal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Protocol Modal -->
+    <div class="modal" id="protocolModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Protocol</h2>
+                <button class="btn-close" onclick="closeProtocolModal()">×</button>
+            </div>
+            <form id="protocolForm">
+                <div class="form-group">
+                    <label>Protocol Name</label>
+                    <input type="text" id="protocolName" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Protocol Type</label>
+                        <select id="protocolType" onchange="updateProtocolFields()">
+                            <option value="modbus_tcp">Modbus TCP</option>
+                            <option value="mqtt">MQTT Client</option>
+                            <option value="opcua">OPC UA Server</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Direction</label>
+                        <select id="protocolDirection">
+                            <option value="TX">TX (Publish/Serve)</option>
+                            <option value="RX">RX (Subscribe/Read)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Host / IP</label>
+                        <input type="text" id="protocolHost" value="0.0.0.0">
+                    </div>
+                    <div class="form-group">
+                        <label>Port</label>
+                        <input type="number" id="protocolPort" value="5020">
+                    </div>
+                </div>
+                <div class="form-group" id="slaveIdGroup">
+                    <label>Slave ID</label>
+                    <input type="number" id="protocolSlaveId" value="1">
+                </div>
+                <div class="form-group" id="clientIdGroup" style="display:none;">
+                    <label>Client ID</label>
+                    <input type="text" id="protocolClientId" value="scada_simulator">
+                </div>
+                <div class="form-group" id="namespaceGroup" style="display:none;">
+                    <label>Namespace</label>
+                    <input type="text" id="protocolNamespace" value="SCADA_Simulator">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" onclick="closeProtocolModal()">Cancel</button>
+                    <button type="submit" class="btn btn-add">Add Protocol</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.24/dist/uPlot.iife.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1.6.24/dist/uPlot.min.css">
+    <script src="simulator.js"></script>
+</body>
+</html>

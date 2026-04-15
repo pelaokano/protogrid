@@ -1,0 +1,64 @@
+# ProtoGrid - .gitignore
+
+# --- Bases de datos SQLite ---
+*.db
+*.sqlite
+*.sqlite3
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+
+# --- Entornos virtuales ---
+env/
+venv/
+.venv/
+ENV/
+.env
+
+# --- Distribución / empaquetado ---
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+
+# --- Herramientas de testing ---
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+nosetests.xml
+coverage.xml
+
+# --- Logs ---
+*.log
+logs/
+
+# --- IDEs y editores ---
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# --- Sistema operativo ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Exportaciones generadas ---
+exports/
+*.csv
+*.xlsx
+
+# --- Archivos temporales ---
+*.tmp
+*.bak
+*.orig

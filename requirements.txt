@@ -1,0 +1,30 @@
+# ProtoGrid - Dependencias
+# SCADA Protocol Simulator con soporte Modbus, MQTT y OPC UA
+#
+# Instalación:
+#   pip install -r requirements.txt
+#
+# Requiere Python 3.8+
+
+# --- Interfaz de usuario ---
+pywebview==5.3.2          # UI desktop embebida (ventana nativa con webview)
+
+# --- Protocolos industriales ---
+pymodbus==3.8.4           # Modbus TCP/RTU (servidor y cliente)
+asyncua==1.1.8            # OPC UA (servidor)
+aiomqtt==2.3.0            # MQTT asíncrono moderno (cliente TX/RX)
+
+# --- Exportación de datos ---
+openpyxl==3.1.2           # Exportar históricos a Excel (.xlsx)
+pandas==2.2.0             # Análisis de datos y exportación CSV (opcional)
+
+# --- Broker MQTT externo (no instalable por pip) ---
+# Se requiere un broker MQTT externo. Opciones:
+#
+#   Windows  : https://mosquitto.org/download/
+#   Docker   : docker run -d -p 1883:1883 --name mosquitto eclipse-mosquitto
+#   Linux    : sudo apt install mosquitto mosquitto-clients
+#   macOS    : brew install mosquitto
+#
+# Para verificar que el broker está corriendo:
+#   mosquitto_sub -t '#' -v
